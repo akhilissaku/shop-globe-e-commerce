@@ -9,7 +9,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth(); 
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!username || !password) {
@@ -18,12 +18,22 @@ function LoginPage() {
       return;
     }
 
-    setSuccessMessage('Login successful!');
-    login(); 
-
-    setTimeout(() => {
-      navigate('/');
-    }, 1000);
+    try {
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!response.ok) throw new Error('Login failed');
+      const data = await response.json();
+      const authToken = data.token;
+      login(authToken);
+      setSuccessMessage('Login successful!');
+      setTimeout(() => navigate('/'), 1000);
+    } catch (err) {
+      console.error(err);
+      alert('Login error: ' + err.message);
+    }
   };
 
   return (
